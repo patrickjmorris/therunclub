@@ -220,6 +220,33 @@ export const getLastTenEpisodesByPodcastSlug = unstable_cache(
 	{ tags: ["episodes"], revalidate: 3600 },
 );
 
+// Only the columns the episode page's "More from" rail renders.
+export function selectMoreEpisodesRail(podcastSlug: string, limit: number) {
+	return db
+		.select({
+			id: episodes.id,
+			title: episodes.title,
+			pubDate: episodes.pubDate,
+			episodeImage: episodes.episodeImage,
+			podcastImage: podcasts.podcastImage,
+			duration: episodes.duration,
+			episodeSlug: episodes.episodeSlug,
+			podcastSlug: podcasts.podcastSlug,
+		})
+		.from(episodes)
+		.innerJoin(podcasts, eq(episodes.podcastId, podcasts.id))
+		.where(eq(podcasts.podcastSlug, podcastSlug))
+		.orderBy(desc(episodes.pubDate))
+		.limit(limit);
+}
+
+export const getMoreEpisodesRailByPodcastSlug = unstable_cache(
+	async (podcastSlug: string, limit = 4) =>
+		selectMoreEpisodesRail(podcastSlug, limit),
+	["more-episodes-rail-by-slug"],
+	{ tags: ["episodes"], revalidate: 3600 },
+);
+
 // Get featured podcasts
 export const getFeaturedPodcasts = unstable_cache(
 	async (limit = 3) => {

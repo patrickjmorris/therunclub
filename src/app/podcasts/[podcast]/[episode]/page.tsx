@@ -1,18 +1,11 @@
 import { SpotSportsCta } from "@/components/spot-sports/spot-sports-cta";
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-	getEpisode,
-	getLastTenEpisodesByPodcastSlug,
-} from "@/lib/services/podcast-service";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Play, Calendar, Clock, Pause } from "lucide-react";
 import { FormattedDate } from "@/components/common/formatted-date";
-import { formatDuration } from "@/lib/formatDuration";
 import { EpisodePlayButton } from "@/components/podcasts/episode-play-button";
-import { sanitizeHtml } from "@/lib/sanitize";
-import { extractUrlsFromHtml } from "@/lib/extract-urls";
 import { TabsWithState } from "@/components/common/tabs-with-state";
 import Image from "next/image";
 import { Suspense } from "react";
@@ -23,15 +16,12 @@ import { db } from "@/db/client";
 import { episodes, podcasts } from "@/db/schema";
 import { MoreContent } from "@/components/common/content/more-content";
 import { createWeeklyCache } from "@/lib/utils/cache";
+import { isSafeStaticSegment } from "@/lib/static-params";
 import { LinkPreviewList } from "@/components/common/link-preview/link-preview";
 import { JsonLd } from "@/components/common/json-ld";
 import { absoluteUrl } from "@/config/site";
-import {
-	breadcrumbList,
-	isoDuration,
-	metaDescription,
-	pageMetadata,
-} from "@/lib/seo";
+import { breadcrumbList, isoDuration, pageMetadata } from "@/lib/seo";
+import { loadEpisodeDetail, safeHandleDate } from "./episode-detail";
 
 export const dynamic = "force-static";
 export const revalidate = 604800;
@@ -79,7 +69,11 @@ export async function generateStaticParams() {
 
 				// Add each episode to params
 				for (const episode of recentEpisodes) {
-					if (episode.episodeSlug) {
+					if (
+						episode.episodeSlug &&
+						isSafeStaticSegment(podcast.podcastSlug) &&
+						isSafeStaticSegment(episode.episodeSlug)
+					) {
 						params.push({
 							podcast: podcast.podcastSlug,
 							episode: episode.episodeSlug,
@@ -105,52 +99,11 @@ export async function generateStaticParams() {
 	}
 }
 
-// Helper function to safely handle dates with configurable fallback
-const safeHandleDate = (
-	dateInput: string | Date | null | undefined,
-	options: { returnEmpty?: boolean } = {},
-): string => {
-	if (!dateInput) return options.returnEmpty ? "" : new Date().toISOString();
-	try {
-		const date = new Date(dateInput);
-		if (Number.isNaN(date.getTime())) {
-			return options.returnEmpty ? "" : new Date().toISOString();
-		}
-		return date.toISOString();
-	} catch {
-		return options.returnEmpty ? "" : new Date().toISOString();
-	}
-};
-
-// Create a cached function for fetching episode data
+// Cached per episode for a week. The key names the result's shape: bump it
+// when the shape changes so stale entries are never read.
 const getEpisodeData = createWeeklyCache(
-	async (podcastSlug: string, episodeSlug: string) => {
-		const episode = await getEpisode(podcastSlug, episodeSlug);
-		if (!episode) return null;
-
-		// Get more episodes from the same podcast (fetch 4 to ensure we have enough after filtering)
-		const moreEpisodes = await getLastTenEpisodesByPodcastSlug(podcastSlug, 4);
-		const filteredMoreEpisodes = moreEpisodes
-			.filter((e) => e.episodeSlug !== episodeSlug)
-			.slice(0, 3);
-
-		const date = safeHandleDate(episode.pubDate);
-		const imageUrl = episode.image || episode.podcastImage || "";
-		const duration = episode.duration ? formatDuration(episode.duration) : null;
-		const sanitizedContent = sanitizeHtml(episode.content ?? "");
-		const urls = extractUrlsFromHtml(sanitizedContent);
-
-		return {
-			episode,
-			moreEpisodes: filteredMoreEpisodes,
-			date,
-			imageUrl,
-			duration,
-			sanitizedContent,
-			urls,
-		};
-	},
-	["episode-detail"],
+	loadEpisodeDetail,
+	["episode-detail-v2"],
 	["episodes"],
 );
 
@@ -167,13 +120,10 @@ export async function generateMetadata({
 		};
 	}
 
-	const { episode, imageUrl } = data;
+	const { episode, imageUrl, description } = data;
 	const metadata = pageMetadata({
 		title: `${episode.title} | ${episode.podcastTitle}`,
-		description: metaDescription(
-			episode.content,
-			`Listen to ${episode.title} on The Run Club`,
-		),
+		description,
 		path: `/podcasts/${podcastSlug}/${episodeSlug}`,
 		images: imageUrl ? [{ url: imageUrl, alt: episode.title }] : undefined,
 		type: "article",
@@ -203,6 +153,7 @@ export default async function EpisodePage({ params }: EpisodePageProps) {
 		duration,
 		sanitizedContent,
 		urls,
+		description,
 	} = data;
 
 	const episodePath = `/podcasts/${episode.podcastSlug}/${episode.episodeSlug}`;
@@ -213,10 +164,7 @@ export default async function EpisodePage({ params }: EpisodePageProps) {
 		name: episode.title,
 		url: absoluteUrl(episodePath),
 		datePublished: safeHandleDate(episode.pubDate, { returnEmpty: true }),
-		description: metaDescription(
-			episode.content,
-			`Listen to ${episode.title} on The Run Club`,
-		),
+		description,
 		image: imageUrl || undefined,
 		associatedMedia: {
 			"@type": "MediaObject",

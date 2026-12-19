@@ -5,8 +5,8 @@ import { sanitizeHtml } from "@/lib/sanitize";
 import { metaDescription } from "@/lib/seo";
 
 const services = vi.hoisted(() => ({
-	getEpisode: vi.fn(),
-	getMoreEpisodesRailByPodcastSlug: vi.fn(),
+	selectEpisode: vi.fn(),
+	selectMoreEpisodesRail: vi.fn(),
 	getLastTenEpisodesByPodcastSlug: vi.fn(),
 }));
 
@@ -134,17 +134,17 @@ describe("loadEpisodeDetail", () => {
 	});
 
 	it("fetches the slim rail (4 rows) instead of full episode rows", async () => {
-		services.getEpisode.mockResolvedValue(episode);
-		services.getMoreEpisodesRailByPodcastSlug.mockResolvedValue(rail);
+		services.selectEpisode.mockResolvedValue(episode);
+		services.selectMoreEpisodesRail.mockResolvedValue(rail);
 
 		const detail = await loadEpisodeDetail("long-run-show", "base-building");
 
-		expect(services.getEpisode).toHaveBeenCalledWith(
+		expect(services.selectEpisode).toHaveBeenCalledWith(
 			"long-run-show",
 			"base-building",
 		);
-		expect(services.getMoreEpisodesRailByPodcastSlug).toHaveBeenCalledTimes(1);
-		expect(services.getMoreEpisodesRailByPodcastSlug).toHaveBeenCalledWith(
+		expect(services.selectMoreEpisodesRail).toHaveBeenCalledTimes(1);
+		expect(services.selectMoreEpisodesRail).toHaveBeenCalledWith(
 			"long-run-show",
 			4,
 		);
@@ -153,9 +153,9 @@ describe("loadEpisodeDetail", () => {
 	});
 
 	it("returns null without querying the rail when the episode is missing", async () => {
-		services.getEpisode.mockResolvedValue(null);
+		services.selectEpisode.mockResolvedValue(null);
 
 		expect(await loadEpisodeDetail("long-run-show", "nope")).toBeNull();
-		expect(services.getMoreEpisodesRailByPodcastSlug).not.toHaveBeenCalled();
+		expect(services.selectMoreEpisodesRail).not.toHaveBeenCalled();
 	});
 });

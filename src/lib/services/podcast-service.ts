@@ -116,48 +116,45 @@ export const getAllPodcastAndLastEpisodes = unstable_cache(
 );
 
 // Episode slugs are only unique within a podcast.
-export const getEpisode = unstable_cache(
-	async (podcastSlug: string, episodeSlug: string) => {
-		// console.log("getEpisode - Input slug:", episodeSlug);
-		const results = await db
-			.select({
-				id: episodes.id,
-				title: episodes.title,
-				pubDate: episodes.pubDate,
-				content: episodes.content,
-				podcastId: episodes.podcastId,
-				podcastTitle: podcasts.title,
-				podcastAuthor: podcasts.author,
-				podcastImage: podcasts.podcastImage,
-				itunesImage: podcasts.itunesImage,
-				enclosureUrl: episodes.enclosureUrl,
-				duration: episodes.duration,
-				explicit: episodes.explicit,
-				image: episodes.episodeImage,
-				episodeImage: episodes.episodeImage,
-				episodeSlug: episodes.episodeSlug,
-				podcastSlug: podcasts.podcastSlug,
-				link: podcasts.link,
-			})
-			.from(episodes)
-			.innerJoin(podcasts, eq(episodes.podcastId, podcasts.id))
-			.where(
-				and(
-					eq(podcasts.podcastSlug, podcastSlug),
-					eq(episodes.episodeSlug, episodeSlug),
-				),
-			)
-			.orderBy(desc(episodes.pubDate))
-			.limit(1);
+export async function selectEpisode(podcastSlug: string, episodeSlug: string) {
+	const results = await db
+		.select({
+			id: episodes.id,
+			title: episodes.title,
+			pubDate: episodes.pubDate,
+			content: episodes.content,
+			podcastId: episodes.podcastId,
+			podcastTitle: podcasts.title,
+			podcastAuthor: podcasts.author,
+			podcastImage: podcasts.podcastImage,
+			itunesImage: podcasts.itunesImage,
+			enclosureUrl: episodes.enclosureUrl,
+			duration: episodes.duration,
+			explicit: episodes.explicit,
+			image: episodes.episodeImage,
+			episodeImage: episodes.episodeImage,
+			episodeSlug: episodes.episodeSlug,
+			podcastSlug: podcasts.podcastSlug,
+			link: podcasts.link,
+		})
+		.from(episodes)
+		.innerJoin(podcasts, eq(episodes.podcastId, podcasts.id))
+		.where(
+			and(
+				eq(podcasts.podcastSlug, podcastSlug),
+				eq(episodes.episodeSlug, episodeSlug),
+			),
+		)
+		.orderBy(desc(episodes.pubDate))
+		.limit(1);
+	return results[0] ?? null;
+}
 
-		// console.log("getEpisode - Query results:", results);
-		const episode = results[0] || null;
-		// console.log("getEpisode - Returning episode:", episode);
-		return episode;
-	},
-	["episode"],
-	{ tags: ["episodes"], revalidate: 3600 }, // Revalidate every minute
-);
+// List actions use this cache. Episode detail already has a weekly cache.
+export const getEpisode = unstable_cache(selectEpisode, ["episode"], {
+	tags: ["episodes"],
+	revalidate: 3600,
+});
 
 // Get podcast by slug
 export const getPodcastBySlug = unstable_cache(
@@ -220,7 +217,8 @@ export const getLastTenEpisodesByPodcastSlug = unstable_cache(
 	{ tags: ["episodes"], revalidate: 3600 },
 );
 
-// Only the columns the episode page's "More from" rail renders.
+// The weekly detail cache owns these rows. Nesting unstable_cache would
+// write a second entry on every rebuild even though Next bypasses its read.
 export function selectMoreEpisodesRail(podcastSlug: string, limit: number) {
 	return db
 		.select({
@@ -239,13 +237,6 @@ export function selectMoreEpisodesRail(podcastSlug: string, limit: number) {
 		.orderBy(desc(episodes.pubDate))
 		.limit(limit);
 }
-
-export const getMoreEpisodesRailByPodcastSlug = unstable_cache(
-	async (podcastSlug: string, limit = 4) =>
-		selectMoreEpisodesRail(podcastSlug, limit),
-	["more-episodes-rail-by-slug"],
-	{ tags: ["episodes"], revalidate: 3600 },
-);
 
 // Get featured podcasts
 export const getFeaturedPodcasts = unstable_cache(

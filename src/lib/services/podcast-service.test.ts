@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 const cacheCalls = vi.hoisted(
 	() =>
 		[] as Array<{
+			fn: unknown;
 			keyParts: string[];
 			options: { tags?: string[]; revalidate?: number };
 		}>,
@@ -14,7 +15,7 @@ vi.mock("next/cache", () => ({
 		keyParts: string[],
 		options: { tags?: string[]; revalidate?: number },
 	) => {
-		cacheCalls.push({ keyParts, options });
+		cacheCalls.push({ fn, keyParts, options });
 		return fn;
 	},
 }));
@@ -27,7 +28,21 @@ vi.mock("@/db/client", async () => {
 
 vi.mock("./taddy-service", () => ({ fetchTopRunningPodcasts: vi.fn() }));
 
-const { selectMoreEpisodesRail } = await import("./podcast-service");
+const { selectMoreEpisodesRail, selectEpisode } = await import(
+	"./podcast-service"
+);
+
+it("keeps the hourly episode cache for list actions on the same query", () => {
+	const actionCache = cacheCalls.find((call) =>
+		call.keyParts.includes("episode"),
+	);
+	expect(selectEpisode).toBeTypeOf("function");
+	expect(actionCache?.fn).toBe(selectEpisode);
+	expect(actionCache?.options).toEqual({
+		tags: ["episodes"],
+		revalidate: 3600,
+	});
+});
 
 describe("more episodes rail query", () => {
 	it("selects only the columns the rail renders", () => {
@@ -61,14 +76,11 @@ describe("more episodes rail query", () => {
 		expect(params).toEqual(["some-show", 4]);
 	});
 
-	it("caches under its own key, tagged episodes, for an hour", () => {
+	it("leaves the list cache in place without caching the rail twice", () => {
 		const railCache = cacheCalls.find((call) =>
 			call.keyParts.includes("more-episodes-rail-by-slug"),
 		);
-		expect(railCache).toEqual({
-			keyParts: ["more-episodes-rail-by-slug"],
-			options: { tags: ["episodes"], revalidate: 3600 },
-		});
+		expect(railCache).toBeUndefined();
 		const listCache = cacheCalls.find((call) =>
 			call.keyParts.includes("last-ten-episodes-by-slug"),
 		);

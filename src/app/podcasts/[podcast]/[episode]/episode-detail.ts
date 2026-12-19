@@ -3,14 +3,12 @@ import { formatDuration } from "@/lib/formatDuration";
 import { sanitizeHtml } from "@/lib/sanitize";
 import { metaDescription } from "@/lib/seo";
 import {
-	getEpisode,
-	getMoreEpisodesRailByPodcastSlug,
+	selectEpisode,
+	selectMoreEpisodesRail,
 } from "@/lib/services/podcast-service";
 
-type Episode = NonNullable<Awaited<ReturnType<typeof getEpisode>>>;
-type RailEpisode = Awaited<
-	ReturnType<typeof getMoreEpisodesRailByPodcastSlug>
->[number];
+type Episode = NonNullable<Awaited<ReturnType<typeof selectEpisode>>>;
+type RailEpisode = Awaited<ReturnType<typeof selectMoreEpisodesRail>>[number];
 
 // Safely handle dates with configurable fallback
 export const safeHandleDate = (
@@ -58,10 +56,10 @@ export async function loadEpisodeDetail(
 	podcastSlug: string,
 	episodeSlug: string,
 ) {
-	const episode = await getEpisode(podcastSlug, episodeSlug);
+	const episode = await selectEpisode(podcastSlug, episodeSlug);
 	if (!episode) return null;
 
 	// Fetch 4 so 3 remain after excluding the current episode.
-	const railEpisodes = await getMoreEpisodesRailByPodcastSlug(podcastSlug, 4);
+	const railEpisodes = await selectMoreEpisodesRail(podcastSlug, 4);
 	return buildEpisodeDetail(episode, railEpisodes, episodeSlug);
 }

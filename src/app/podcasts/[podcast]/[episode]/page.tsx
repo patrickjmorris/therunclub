@@ -16,6 +16,7 @@ import { db } from "@/db/client";
 import { episodes, podcasts } from "@/db/schema";
 import { MoreContent } from "@/components/common/content/more-content";
 import { createWeeklyCache } from "@/lib/utils/cache";
+import { isSafeStaticSegment } from "@/lib/static-params";
 import { LinkPreviewList } from "@/components/common/link-preview/link-preview";
 import { JsonLd } from "@/components/common/json-ld";
 import { absoluteUrl } from "@/config/site";
@@ -68,7 +69,11 @@ export async function generateStaticParams() {
 
 				// Add each episode to params
 				for (const episode of recentEpisodes) {
-					if (episode.episodeSlug) {
+					if (
+						episode.episodeSlug &&
+						isSafeStaticSegment(podcast.podcastSlug) &&
+						isSafeStaticSegment(episode.episodeSlug)
+					) {
 						params.push({
 							podcast: podcast.podcastSlug,
 							episode: episode.episodeSlug,

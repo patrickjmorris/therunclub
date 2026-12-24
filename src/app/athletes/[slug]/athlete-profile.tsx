@@ -12,6 +12,7 @@ type Athlete = InferSelectModel<typeof athletes> & {
 
 interface AthleteProfileProps {
 	athlete: Athlete;
+	latestResultDate: string | null;
 }
 
 function getMedalColor(place: string | null) {
@@ -28,7 +29,10 @@ function getMedalColor(place: string | null) {
 	}
 }
 
-export function AthleteProfile({ athlete }: AthleteProfileProps) {
+export function AthleteProfile({
+	athlete,
+	latestResultDate,
+}: AthleteProfileProps) {
 	const [showAllHonors, setShowAllHonors] = useState(false);
 	const [showAllResults, setShowAllResults] = useState(false);
 	// console.log("Athlete honors:", athlete.honors);
@@ -134,6 +138,19 @@ export function AthleteProfile({ athlete }: AthleteProfileProps) {
 
 	return (
 		<div className="space-y-8">
+			{latestResultDate &&
+				(sortedResults.length > 0 || majorHonors.length > 0) && (
+					<p className="text-sm text-gray-600 dark:text-gray-400">
+						Results and medals through{" "}
+						{new Date(latestResultDate).toLocaleDateString("en-US", {
+							month: "long",
+							year: "numeric",
+							timeZone: "UTC",
+						})}
+						. Newer ones may be missing.
+					</p>
+				)}
+
 			{/* Medal counts section */}
 			<div className="grid grid-cols-2 gap-4">
 				{(olympicGolds > 0 || olympicSilvers > 0 || olympicBronzes > 0) && (

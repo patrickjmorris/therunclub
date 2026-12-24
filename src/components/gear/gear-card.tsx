@@ -2,6 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import type { Gear } from "@/db/schema";
+import { isGearPriceFresh } from "@/lib/gear-price";
 import { cn } from "@/lib/utils";
 // Import a star icon if available for rating, e.g., from lucide-react
 // import { Star } from 'lucide-react';
@@ -47,7 +48,11 @@ export function GearCard({ item, className }: GearCardProps) {
 					</h3>
 					{/* Price & Rating Row */}
 					<div className="mt-1 flex items-center justify-between">
-						<p className="text-sm font-medium text-foreground">${item.price}</p>
+						{isGearPriceFresh(item.updatedAt) && (
+							<p className="text-sm font-medium text-foreground">
+								${item.price}
+							</p>
+						)}
 						{/* Rating */}
 						{item.rating && (
 							<div className="flex items-center space-x-1">

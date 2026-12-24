@@ -22,6 +22,7 @@ const categories = gearCategoryEnum.enumValues;
 
 interface GearFiltersProps {
 	className?: string;
+	showPrice: boolean;
 	// TODO: Add props for filter state and onChange handlers later
 	// initialFilters?: FiltersState;
 	// onFilterChange?: (newFilters: FiltersState) => void;
@@ -36,7 +37,7 @@ interface GearFiltersProps {
 //  minRating?: number;
 // }
 
-export function GearFilters({ className }: GearFiltersProps) {
+export function GearFilters({ className, showPrice }: GearFiltersProps) {
 	// TODO: Implement state management for filters later
 	// const [filters, setFilters] = React.useState<FiltersState>(initialFilters || {});
 
@@ -94,23 +95,25 @@ export function GearFilters({ className }: GearFiltersProps) {
 			</div>
 
 			{/* Price Range Slider */}
-			<div className="space-y-2">
-				<Label>Price Range</Label>
-				{/* Placeholder for actual range values */}
-				<Slider
-					defaultValue={[0, 1000]} // Example range
-					max={1500} // Example max
-					step={10}
-					// TODO: Add onValueChange handler
-					// onValueChange={handlePriceChange}
-					className="py-2"
-				/>
-				{/* Display selected range */}
-				<div className="flex justify-between text-xs text-muted-foreground">
-					<span>$0</span> {/* TODO: Dynamic min */}
-					<span>$1000</span> {/* TODO: Dynamic max */}
+			{showPrice && (
+				<div className="space-y-2">
+					<Label>Price Range</Label>
+					{/* Placeholder for actual range values */}
+					<Slider
+						defaultValue={[0, 1000]} // Example range
+						max={1500} // Example max
+						step={10}
+						// TODO: Add onValueChange handler
+						// onValueChange={handlePriceChange}
+						className="py-2"
+					/>
+					{/* Display selected range */}
+					<div className="flex justify-between text-xs text-muted-foreground">
+						<span>$0</span> {/* TODO: Dynamic min */}
+						<span>$1000</span> {/* TODO: Dynamic max */}
+					</div>
 				</div>
-			</div>
+			)}
 
 			{/* Rating Filter (Example: Min Rating Selector) */}
 			<div className="space-y-2">

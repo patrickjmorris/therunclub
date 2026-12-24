@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { GearFilters } from "@/components/gear/gear-filters";
 import { GearCard } from "@/components/gear/gear-card";
-import { queryGear } from "@/lib/db/queries/gear";
+import { hasFreshGearPrices, queryGear } from "@/lib/db/queries/gear";
 import { Skeleton } from "@/components/ui/skeleton";
 import { pageMetadata } from "@/lib/seo";
 // Assume a pagination component exists or will be created
@@ -94,7 +94,9 @@ async function GearList({ searchParams }: GearPageProps) {
 	);
 }
 
-export default function GearPage({ searchParams }: GearPageProps) {
+export default async function GearPage({ searchParams }: GearPageProps) {
+	const showPrice = await hasFreshGearPrices();
+
 	return (
 		<div className="container py-8">
 			<h1 className="text-3xl font-bold tracking-tight mb-8">Browse Gear</h1>
@@ -102,7 +104,7 @@ export default function GearPage({ searchParams }: GearPageProps) {
 				{/* Filters Sidebar */}
 				<div className="md:col-span-1">
 					{/* Filters component needs state/URL integration later */}
-					<GearFilters className="sticky top-20" />
+					<GearFilters className="sticky top-20" showPrice={showPrice} />
 				</div>
 
 				{/* Gear Grid */}

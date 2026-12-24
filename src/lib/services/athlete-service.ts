@@ -21,6 +21,7 @@ import {
 	or,
 	not,
 	isNull,
+	max,
 } from "drizzle-orm";
 import { gqlClient } from "@/lib/world-athletics";
 import { countryCodeMap } from "@/lib/utils/country-codes";
@@ -509,6 +510,18 @@ export const getAthleteData = unstable_cache(
 		tags: ["athletes", "honors", "results", "sponsors", "gear", "events"],
 		revalidate: 3600,
 	}, // 1 hour
+);
+
+/** Date of the newest result we hold for any athlete (YYYY-MM-DD). */
+export const getLatestResultDate = unstable_cache(
+	async () => {
+		const [row] = await db
+			.select({ date: max(athleteResults.date) })
+			.from(athleteResults);
+		return row?.date ?? null;
+	},
+	["latest-result-date"],
+	{ tags: ["results"], revalidate: 3600 }, // 1 hour
 );
 
 export const getOlympicGoldMedalists = unstable_cache(

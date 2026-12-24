@@ -13,11 +13,11 @@ import {
 	lte,
 	ilike,
 	sql,
-	asc,
 	desc,
 	SQL,
 	AnyColumn,
 } from "drizzle-orm";
+import { gearPriceCutoff } from "@/lib/gear-price";
 
 // Function to get a gear item by its slug
 export async function getGearBySlug(slug: string): Promise<Gear | null> {
@@ -62,6 +62,16 @@ interface QueryGearParams {
 	searchTerm?: string;
 }
 
+/** Whether any gear price is recent enough to show, filter or sort by. */
+export async function hasFreshGearPrices(): Promise<boolean> {
+	const rows = await db
+		.select({ id: gear.id })
+		.from(gear)
+		.where(gte(gear.updatedAt, gearPriceCutoff()))
+		.limit(1);
+	return rows.length > 0;
+}
+
 export async function queryGear({
 	category,
 	brand,
@@ -72,13 +82,16 @@ export async function queryGear({
 	offset = 0,
 	searchTerm,
 }: QueryGearParams): Promise<{ items: Gear[]; totalCount: number }> {
+	// Null for stale rows, so they never match a price filter and sort last.
+	const freshPrice = sql`CASE WHEN ${gte(
+		gear.updatedAt,
+		gearPriceCutoff(),
+	)} THEN ${gear.price} END`;
 	const conditions = [];
 	if (category) conditions.push(eq(gear.category, category));
 	if (brand) conditions.push(eq(gear.brand, brand));
-	if (minPrice !== undefined)
-		conditions.push(gte(gear.price, String(minPrice)));
-	if (maxPrice !== undefined)
-		conditions.push(lte(gear.price, String(maxPrice)));
+	if (minPrice !== undefined) conditions.push(gte(freshPrice, minPrice));
+	if (maxPrice !== undefined) conditions.push(lte(freshPrice, maxPrice));
 	if (searchTerm) {
 		conditions.push(
 			or(
@@ -104,10 +117,10 @@ export async function queryGear({
 	let orderByClause: SQL | AnyColumn | undefined;
 	switch (sort) {
 		case "price_asc":
-			orderByClause = asc(gear.price);
+			orderByClause = sql`${freshPrice} ASC NULLS LAST`;
 			break;
 		case "price_desc":
-			orderByClause = desc(gear.price);
+			orderByClause = sql`${freshPrice} DESC NULLS LAST`;
 			break;
 		case "rating_desc":
 			orderByClause = sql`${gear.rating} DESC NULLS LAST`;

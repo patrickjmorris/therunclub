@@ -11,6 +11,7 @@ import AthleteMentionsSection from "./components/mentions-section";
 import {
 	getAthleteCountries,
 	getAthleteData,
+	getLatestResultDate,
 } from "@/lib/services/athlete-service";
 import { Suspense } from "react";
 import { MentionLoading } from "@/components/common/mention-loading";
@@ -173,9 +174,10 @@ export default async function AthletePage({
 	params: Promise<{ slug: string }>;
 }) {
 	const resolvedParams = await params;
-	const [athlete, countries] = await Promise.all([
+	const [athlete, countries, latestResultDate] = await Promise.all([
 		getAthleteData(resolvedParams.slug),
 		getAthleteCountries(),
+		getLatestResultDate(),
 	]);
 
 	if (!athlete) {
@@ -254,7 +256,10 @@ export default async function AthletePage({
 						<div className="mt-8 lg:grid lg:grid-cols-12 lg:gap-8">
 							{/* Left column - Stats and Honors */}
 							<div className="lg:col-span-4">
-								<AthleteProfile athlete={athlete} />
+								<AthleteProfile
+									athlete={athlete}
+									latestResultDate={latestResultDate}
+								/>
 							</div>
 
 							{/* Right column - Sponsors, Gear, Events, Mentions */}

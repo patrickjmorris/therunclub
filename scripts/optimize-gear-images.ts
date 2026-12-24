@@ -50,10 +50,8 @@ async function processGearImages(batchSize = 10000): Promise<ProcessResult> {
 			if (optimizedUrl) {
 				await db
 					.update(gear)
-					.set({
-						optimizedImageUrl: optimizedUrl,
-						updatedAt: sql`CURRENT_TIMESTAMP`,
-					})
+					// Leave updatedAt alone: it dates the price, which did not change.
+					.set({ optimizedImageUrl: optimizedUrl })
 					.where(sql`id = ${item.id}`);
 
 				console.log(`✅ Successfully optimized image for ${item.name}`);

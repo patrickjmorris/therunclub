@@ -28,6 +28,11 @@ export function localToday(now = new Date()): CivilDate {
 	return civilDate(now.getFullYear(), now.getMonth() + 1, now.getDate());
 }
 
+/** The date where the day starts last (UTC-12), for code with no runner clock. */
+export function earliestToday(now = Date.now()): CivilDate {
+	return Math.floor((now - MS_PER_DAY / 2) / MS_PER_DAY);
+}
+
 /** 0 is Sunday, as in Date.getDay(). 1970-01-01 was a Thursday. */
 export function weekday(date: CivilDate) {
 	return (date + 4) % 7;

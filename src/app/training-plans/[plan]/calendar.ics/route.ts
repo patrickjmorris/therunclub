@@ -1,8 +1,9 @@
 import type { NextRequest } from "next/server";
 import { buildCalendar } from "@/lib/training-plans/calendar";
-import { parseIso } from "@/lib/training-plans/civil-date";
+import { earliestToday, parseIso } from "@/lib/training-plans/civil-date";
 import { parsePace, parseUnit } from "@/lib/training-plans/pace";
 import { getPlan } from "@/lib/training-plans/plans";
+import { fitsBefore } from "@/lib/training-plans/schedule";
 
 // A real URL instead of a blob, because iOS Safari only offers "Add All" for
 // text/calendar responses.
@@ -19,6 +20,12 @@ export async function GET(
 		return new Response("race must be a date like 2027-04-18", {
 			status: 400,
 		});
+	}
+	if (!fitsBefore(plan, race, earliestToday())) {
+		return new Response(
+			`That race is too soon. This plan needs ${plan.weeks.length} full weeks.`,
+			{ status: 400 },
+		);
 	}
 	const unit = parseUnit(query.get("unit"));
 	const paceParam = query.get("pace");

@@ -14,6 +14,7 @@ import {
 	isCanonicalHub,
 	tagHubPath,
 } from "@/lib/services/tag-service";
+import { PLAN_SLUGS, planPath } from "@/lib/training-plans/plans";
 
 export const revalidate = 86400;
 
@@ -30,6 +31,8 @@ const STATIC_PATHS = [
 	"/gear",
 	"/tags",
 	"/calculators",
+	"/training-plans",
+	...PLAN_SLUGS.map(planPath),
 ];
 
 type SitemapId =

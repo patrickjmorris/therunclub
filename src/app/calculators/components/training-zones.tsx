@@ -1,5 +1,10 @@
 import { useMemo } from "react";
-import { timeStringToSeconds, formatTime } from "@/lib/utils/time";
+import {
+	TRAINING_ZONES,
+	type TrainingZone,
+	zonePaceRange,
+} from "@/lib/training-zones";
+import { timeStringToSeconds } from "@/lib/utils/time";
 
 interface TrainingZonesProps {
 	recentRaceTime: string;
@@ -42,51 +47,15 @@ export function TrainingZones({
 
 		const basePacePerUnit = totalSeconds / distanceInUnits;
 
-		// Revised zone ranges based on percentage of input race pace
-		// Note: Multipliers > 1 mean SLOWER pace, < 1 mean FASTER pace.
-		// minMultiplier = Slower end of zone, maxMultiplier = Faster end of zone
-		const zoneRanges = [
-			{
-				name: "Easy/Recovery",
-				minMultiplier: 1.4, // 40% slower
-				maxMultiplier: 1.2, // 20% slower
-				description: "Easy runs, recovery, warm-up/cool-down",
-			},
-			{
-				name: "Endurance/Aerobic",
-				minMultiplier: 1.2, // 20% slower
-				maxMultiplier: 1.05, // 5% slower
-				description: "Long runs, steady pace, builds aerobic base",
-			},
-			{
-				name: "Marathon Pace",
-				minMultiplier: 1.05, // 5% slower
-				maxMultiplier: 1.0, // Equal to race pace
-				description: "Approximates Marathon Pace (relative to input)",
-			},
-			{
-				name: "Threshold",
-				minMultiplier: 1.0, // Equal to race pace
-				maxMultiplier: 0.95, // 5% faster
-				description: "Tempo runs, cruise intervals (~HM to 10k pace)",
-			},
-			{
-				name: "VO2 Max/Interval",
-				minMultiplier: 0.95, // 5% faster
-				maxMultiplier: 0.9, // 10% faster
-				description: "Intervals (~5k to 3k pace)",
-			},
-		];
-
-		return zoneRanges.map((zone) => {
-			const minPaceSeconds = basePacePerUnit * zone.minMultiplier;
-			const maxPaceSeconds = basePacePerUnit * zone.maxMultiplier;
+		return (Object.keys(TRAINING_ZONES) as TrainingZone[]).map((zone) => {
+			const { name, description } = TRAINING_ZONES[zone];
+			const { fastest, slowest } = zonePaceRange(zone, basePacePerUnit);
 			return {
-				name: zone.name,
+				name,
 				// Store min/max pace (fastest/slowest)
-				minPaceFormatted: formatPaceTime(maxPaceSeconds), // Fastest pace
-				maxPaceFormatted: formatPaceTime(minPaceSeconds), // Slowest pace
-				description: zone.description,
+				minPaceFormatted: formatPaceTime(fastest), // Fastest pace
+				maxPaceFormatted: formatPaceTime(slowest), // Slowest pace
+				description,
 			};
 		});
 	}, [recentRaceTime, raceDistance, useMetric]);

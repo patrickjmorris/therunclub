@@ -31,7 +31,8 @@ export function formatPace(secondsPerKm: number, unit: Unit) {
 }
 
 export function formatDistance(km: number, unit: Unit) {
-	const value = Math.round((km / kmPerUnit(unit)) * 10) / 10;
+	// Rounded down, so a week-on-week step never reads as more than 10%.
+	const value = Math.floor((km / kmPerUnit(unit)) * 10) / 10;
 	return `${value} ${unit}`;
 }
 

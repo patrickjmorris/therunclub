@@ -37,6 +37,21 @@ describe("pace", () => {
 		expect(formatDistance(10, "mi")).toBe("6.2 mi");
 		expect(formatDistance(5.5, "km")).toBe("5.5 km");
 	});
+
+	it.each(["mi", "km"] as const)(
+		"keeps displayed %s steps within 10%",
+		(unit) => {
+			for (const { baseKm, weeks } of Object.values(TRAINING_PLANS)) {
+				let longest = Number.parseFloat(formatDistance(baseKm, unit));
+				for (const { longKm } of weeks) {
+					if (longKm === null) continue;
+					const shown = Number.parseFloat(formatDistance(longKm, unit));
+					expect(shown).toBeLessThanOrEqual(longest * 1.1 + 1e-9);
+					longest = Math.max(longest, shown);
+				}
+			}
+		},
+	);
 });
 
 describe("buildCalendar", () => {
@@ -53,7 +68,7 @@ describe("buildCalendar", () => {
 	it("writes one all-day event per run, ending on race day", () => {
 		expect(unfolded.match(/BEGIN:VEVENT/g)).toHaveLength(30);
 		expect(unfolded).toContain(
-			"DTSTAMP:20261224T180000Z\r\nDTSTART;VALUE=DATE:20270209\r\nDTEND;VALUE=DATE:20270210\r\nSUMMARY:1.9 mi easy",
+			"DTSTAMP:20261224T180000Z\r\nDTSTART;VALUE=DATE:20270209\r\nDTEND;VALUE=DATE:20270210\r\nSUMMARY:1.8 mi easy",
 		);
 		expect(unfolded).toContain(
 			"DTSTART;VALUE=DATE:20270418\r\nDTEND;VALUE=DATE:20270419\r\nSUMMARY:10K race",

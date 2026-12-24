@@ -29,7 +29,7 @@ export function PlanSchedule({ plan, weeks, pace, unit }: PlanScheduleProps) {
 			{weeks.map((week) => (
 				<li
 					key={week.number}
-					className="grid gap-x-8 gap-y-3 border-t py-4 md:grid-cols-[12rem_1fr] print:break-inside-avoid print:grid-cols-[8rem_1fr] print:gap-x-4 print:py-1.5"
+					className="grid gap-x-8 gap-y-3 border-t py-4 md:grid-cols-[12rem_1fr] print:break-inside-avoid print:grid-cols-[8rem_1fr] print:gap-x-4 print:py-1"
 				>
 					<div>
 						<h3 className="font-semibold print:text-xs">

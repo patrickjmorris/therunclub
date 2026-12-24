@@ -102,7 +102,7 @@ export function PlanPanel({
 	};
 
 	return (
-		<div className="space-y-8 print:space-y-4">
+		<div className="group space-y-8 print:space-y-4">
 			<form
 				className="grid gap-6 rounded-lg border p-4 sm:p-6 md:grid-cols-2 print:hidden"
 				onSubmit={(event) => event.preventDefault()}
@@ -127,7 +127,12 @@ export function PlanPanel({
 					)}
 				</div>
 				{/* biome-ignore lint/a11y/useSemanticElements: a legend does not line up with the label beside it */}
-				<div role="group" aria-labelledby="pace-label" className="space-y-2">
+				<div
+					role="group"
+					data-pace
+					aria-labelledby="pace-label"
+					className="space-y-2"
+				>
 					<p id="pace-label" className="text-sm font-medium leading-6">
 						Current 5K pace{" "}
 						<span className="font-normal text-muted-foreground">
@@ -275,7 +280,9 @@ export function PlanPanel({
 				<h2 id="schedule" className="text-2xl font-semibold print:text-base">
 					{plan.weeks.length}-week schedule
 				</h2>
-				{tooSoon && <p>This is a preview. Pick a later race to get dates.</p>}
+				{tooSoon && (
+					<p>This is a preview. Pick a later race date to get dated runs.</p>
+				)}
 				<PlanSchedule plan={plan} weeks={weeks} pace={pace} unit={unit} />
 			</section>
 		</div>
@@ -309,7 +316,8 @@ function TooSoon({
 			<p>
 				Your race is {away}. This plan needs {plan.weeks.length} full weeks.
 				Squeezing it into less time means adding distance faster than the plan
-				allows. The first weekend race it fits is {longDate(next)}.
+				allows. The first weekend race date with enough time is {longDate(next)}
+				.
 			</p>
 			<Button size="lg" onClick={() => onPick(next)}>
 				Use {longDate(next)}
@@ -354,7 +362,8 @@ function Ready({
 
 // On phones the bar sticks to the bottom of the screen until the runner
 // scrolls to where it sits in the page. It has to be a direct child of the
-// panel, because a sticky element cannot leave its parent.
+// panel, because a sticky element cannot leave its parent. It lets go while a
+// pace field has focus, because it would cover that field.
 function Actions({
 	plan,
 	race,
@@ -367,9 +376,9 @@ function Actions({
 	unit: Unit;
 }) {
 	return (
-		<div className="sticky bottom-0 z-10 -mx-4 space-y-2 border-t bg-background px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:p-0 print:hidden">
+		<div className="sticky bottom-0 z-10 group-has-[[data-pace]:focus-within]:static -mx-4 space-y-2 border-t bg-background px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:p-0 print:hidden">
 			<div className="flex gap-3">
-				<Button asChild size="lg" className="flex-1 sm:flex-none">
+				<Button asChild size="lg" className="flex-1 px-4 sm:flex-none sm:px-8">
 					<a
 						href={calendarPath(plan, race, pace, unit)}
 						rel="nofollow"
@@ -381,13 +390,18 @@ function Actions({
 						Add to calendar
 					</a>
 				</Button>
-				<Button size="lg" variant="outline" onClick={() => window.print()}>
+				<Button
+					size="lg"
+					variant="outline"
+					className="px-4 sm:px-8"
+					onClick={() => window.print()}
+				>
 					<Printer aria-hidden="true" className="h-4 w-4" />
 					Print
 				</Button>
 			</div>
 			<p className="text-sm">
-				Health condition, pregnant, or new to exercise?{" "}
+				Any health concerns?{" "}
 				<a href="#health" className="underline underline-offset-4">
 					Read this first
 				</a>

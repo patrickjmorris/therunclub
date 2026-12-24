@@ -95,12 +95,26 @@ export default async function PlanPage({ params }: PlanPageProps) {
 					breath. If something hurts in a way that changes how you run, rest it.
 				</p>
 				<p className="print:hidden">
-					This is general information, not medical advice. See the{" "}
+					This is general information, not medical advice. Read more from the{" "}
 					<a
-						href="https://www.nhlbi.nih.gov/health/heart/physical-activity/stay-active"
+						href="https://www.cdc.gov/physical-activity-basics/adding-adults"
 						className="underline underline-offset-4"
 					>
-						US National Heart, Lung, and Blood Institute guidance
+						CDC on checking with a doctor
+					</a>
+					, the{" "}
+					<a
+						href="https://www.heart.org/en/health-topics/cardiac-rehab/getting-physically-active/be-safe-while-being-active"
+						className="underline underline-offset-4"
+					>
+						American Heart Association on warning signs
+					</a>{" "}
+					and{" "}
+					<a
+						href="https://www.acog.org/womens-health/faqs/exercise-during-pregnancy"
+						className="underline underline-offset-4"
+					>
+						ACOG on exercise during pregnancy
 					</a>
 					.
 				</p>
@@ -132,7 +146,7 @@ export default async function PlanPage({ params }: PlanPageProps) {
 							2025 study of 5,205 runners
 						</a>
 						, bigger jumps than that were linked to a higher rate of overuse
-						injuries. Race day is the one exception: it goes from{" "}
+						injuries. Race day is the one exception: your longest run jumps from{" "}
 						{formatDistance(longest, "mi")} to{" "}
 						{formatDistance(plan.raceKm, "mi")}, so take it easy early on.
 					</li>
@@ -144,8 +158,8 @@ export default async function PlanPage({ params }: PlanPageProps) {
 						>
 							review of 27 studies
 						</a>
-						, mostly on competitive athletes, found that cutting training volume
-						by 41–60% over two weeks before a race worked best. {copy.taper}
+						, mostly on competitive athletes, found that cutting training by
+						41–60% in the two weeks before a race worked best. {copy.taper}
 					</li>
 					<li>
 						<strong>Your paces come from your 5K.</strong> They use the same
@@ -174,7 +188,8 @@ export default async function PlanPage({ params }: PlanPageProps) {
 				</h2>
 				<h3 className="font-semibold">What if I miss a run?</h3>
 				<p>
-					Skip it and keep going. Do not add it to the next run. If you miss
+					If it was a short run, skip it and keep going. If it was the long run,
+					do that distance the next week before you go any longer. If you miss
 					more than a week, repeat the last week you finished. Pick a later race
 					if you do not have enough weeks left.
 				</p>

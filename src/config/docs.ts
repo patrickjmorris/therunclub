@@ -31,6 +31,10 @@ export const docsConfig: DocsConfig = {
 			href: "/races",
 		},
 		{
+			title: "Training Plans",
+			href: "/training-plans",
+		},
+		{
 			title: "Calculators",
 			href: "/calculators",
 		},

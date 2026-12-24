@@ -13,7 +13,7 @@ export function SiteFooter() {
 	return (
 		<footer
 			className={cn(
-				"border-t border-border/40 bg-background",
+				"border-t border-border/40 bg-background print:hidden",
 				episode && "pb-28",
 			)}
 		>

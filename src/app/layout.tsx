@@ -116,7 +116,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
 								<NuqsAdapter>{children}</NuqsAdapter>
 							</main>
 							<SiteFooter />
-							<div className="fixed inset-x-0 bottom-0 z-50 lg:right-0 lg:left-auto lg:w-3/4">
+							<div className="print:hidden fixed inset-x-0 bottom-0 z-50 lg:right-0 lg:left-auto lg:w-3/4">
 								<AudioPlayer />
 							</div>
 							<Toaster />

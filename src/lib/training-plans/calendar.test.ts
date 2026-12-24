@@ -5,6 +5,7 @@ import {
 	easyPace,
 	fiveKTime,
 	formatDistance,
+	formatTotal,
 	parsePace,
 	predictedTime,
 	steadyPace,
@@ -36,6 +37,12 @@ describe("pace", () => {
 	it("shows distances in either unit", () => {
 		expect(formatDistance(10, "mi")).toBe("6.2 mi");
 		expect(formatDistance(5.5, "km")).toBe("5.5 km");
+	});
+
+	it("totals the distances as shown", () => {
+		// 4 + 4 + 7 km: 2.4 + 2.4 + 4.3 mi.
+		expect(formatTotal([4, 4, 7], "mi")).toBe("9.1 mi");
+		expect(formatTotal([3, 3, 5.5], "km")).toBe("11.5 km");
 	});
 
 	it.each(["mi", "km"] as const)(

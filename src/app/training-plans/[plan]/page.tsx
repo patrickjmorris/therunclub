@@ -158,8 +158,8 @@ export default async function PlanPage({ params }: PlanPageProps) {
 						>
 							review of 27 studies
 						</a>
-						, mostly on competitive athletes, found that cutting training by
-						41–60% in the two weeks before a race worked best. {copy.taper}
+						, mostly on competitive athletes, found that cutting training volume
+						by 41–60% in the two weeks before a race worked best. {copy.taper}
 					</li>
 					<li>
 						<strong>Your paces come from your 5K.</strong> They use the same

@@ -30,10 +30,18 @@ export function formatPace(secondsPerKm: number, unit: Unit) {
 	return formatTime(Math.round(secondsPerKm * kmPerUnit(unit)));
 }
 
+// Rounded down, so a week-on-week step never reads as more than 10%.
+const shownTenths = (km: number, unit: Unit) =>
+	Math.floor((km / kmPerUnit(unit)) * 10);
+
 export function formatDistance(km: number, unit: Unit) {
-	// Rounded down, so a week-on-week step never reads as more than 10%.
-	const value = Math.floor((km / kmPerUnit(unit)) * 10) / 10;
-	return `${value} ${unit}`;
+	return `${shownTenths(km, unit) / 10} ${unit}`;
+}
+
+/** Adds the distances as shown, so a total always matches its runs. */
+export function formatTotal(kms: number[], unit: Unit) {
+	const tenths = kms.reduce((sum, km) => sum + shownTenths(km, unit), 0);
+	return `${tenths / 10} ${unit}`;
 }
 
 function paceRange(zone: "easy" | "endurance", fiveKPace: number, unit: Unit) {

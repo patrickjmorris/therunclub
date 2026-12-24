@@ -1,7 +1,7 @@
 import { formatDate } from "@/lib/training-plans/civil-date";
 import {
 	easyPace,
-	formatDistance,
+	formatTotal,
 	sessionTitle,
 	steadyPace,
 	type Unit,
@@ -42,7 +42,12 @@ export function PlanSchedule({ plan, weeks, pace, unit }: PlanScheduleProps) {
 							)}
 						</h3>
 						<p className="text-sm text-muted-foreground tabular-nums print:text-xs">
-							{formatDistance(week.totalKm, unit)}
+							{formatTotal(
+								week.sessions
+									.filter((session) => session.kind !== "race")
+									.map((session) => session.km),
+								unit,
+							)}
 							{week.focus === "race" ? " before the race" : " total"}
 						</p>
 						<div

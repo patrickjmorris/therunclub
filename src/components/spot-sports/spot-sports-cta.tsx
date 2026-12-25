@@ -14,7 +14,8 @@ interface SpotSportsCtaProps {
 }
 
 export function SpotSportsCta({ placement, className }: SpotSportsCtaProps) {
-	const { pageType, heading, body, cta } = spotSportsPlacements[placement];
+	const { pageType, heading, body, cta, ...rest } =
+		spotSportsPlacements[placement];
 	return (
 		<aside
 			aria-label={siteConfig.spotSports.name}
@@ -29,6 +30,9 @@ export function SpotSportsCta({ placement, className }: SpotSportsCtaProps) {
 				</p>
 				<p className="font-semibold">{heading}</p>
 				<p className="text-sm text-muted-foreground">{body}</p>
+				{"disclosure" in rest && (
+					<p className="text-xs text-muted-foreground">{rest.disclosure}</p>
+				)}
 			</div>
 			<SpotSportsLink
 				placement={placement}

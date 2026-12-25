@@ -28,7 +28,6 @@ const STATIC_PATHS = [
 	"/athletes",
 	"/clubs",
 	"/races",
-	"/gear",
 	"/tags",
 	"/calculators",
 	"/training-plans",

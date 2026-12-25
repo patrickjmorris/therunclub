@@ -22,8 +22,35 @@ export function pageTypeFromPathname(pathname: string): SpotSportsPageType {
 	return PAGE_TYPE_BY_SEGMENT[pathname.split("/")[1] ?? ""] ?? "other";
 }
 
+const RUNNING_GEAR_PATH = "/sports/running/gear";
+
+const shoeCta = {
+	heading: "Shop running shoes",
+	body: "Compare men's, women's and trail shoes and prices on Spot Sports.",
+	cta: "See shoes and prices",
+	disclosure: "We may earn a commission if you buy.",
+};
+
 export const spotSportsPlacements = {
 	site_footer: { path: "/" },
+	gear_redirect: { path: RUNNING_GEAR_PATH },
+	home_gear: {
+		path: RUNNING_GEAR_PATH,
+		pageType: "home",
+		...shoeCta,
+	},
+	video_gear: {
+		path: RUNNING_GEAR_PATH,
+		pageType: "video",
+		...shoeCta,
+	},
+	video_trail_gear: {
+		path: `${RUNNING_GEAR_PATH}?category=trail-shoe`,
+		pageType: "video",
+		...shoeCta,
+		heading: "Shop trail running shoes",
+		body: "Compare trail shoes and prices on Spot Sports.",
+	},
 	athlete_detail: {
 		path: "/",
 		pageType: "athlete",
@@ -58,7 +85,7 @@ export type SpotSportsPlacement = keyof typeof spotSportsPlacements;
 
 export type ContextualSpotSportsPlacement = Exclude<
 	SpotSportsPlacement,
-	"site_footer"
+	"site_footer" | "gear_redirect"
 >;
 
 export function spotSportsUrl(

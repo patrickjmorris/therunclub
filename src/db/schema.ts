@@ -15,6 +15,7 @@ import {
 	index,
 	serial,
 	pgEnum,
+	unique,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
@@ -750,3 +751,31 @@ export type Gear = typeof gear.$inferSelect;
 export type NewGear = typeof gear.$inferInsert;
 export type AthleteGear = typeof athleteGear.$inferSelect;
 export type NewAthleteGear = typeof athleteGear.$inferInsert;
+
+// One row per plan setup per day, so a phone that requests the file twice
+// still counts once. Holds nothing about the person.
+export const planDownloads = pgTable(
+	"plan_downloads",
+	{
+		id: serial().primaryKey(),
+		day: date().notNull().default(sql`(now() at time zone 'utc')::date`),
+		plan: text().notNull(),
+		raceDate: date("race_date").notNull(),
+		paceSecondsPerKm: integer("pace_seconds_per_km"),
+		unit: text().notNull(),
+		fromPage: boolean("from_page").notNull(),
+		requests: integer().notNull().default(1),
+	},
+	(table) => [
+		unique("plan_downloads_setup_key")
+			.on(
+				table.day,
+				table.plan,
+				table.raceDate,
+				table.paceSecondsPerKm,
+				table.unit,
+				table.fromPage,
+			)
+			.nullsNotDistinct(),
+	],
+).enableRLS();

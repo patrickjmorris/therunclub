@@ -93,7 +93,7 @@ export default function HomePage() {
 			</Suspense>
 
 			<section className="container py-8">
-				<SpotSportsCta placement="home_gear" />
+				<SpotSportsCta placement="home_gear" className="max-w-3xl" />
 			</section>
 
 			<UpcomingRacesWidget />

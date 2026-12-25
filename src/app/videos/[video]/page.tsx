@@ -20,6 +20,7 @@ import { channels, videos } from "@/db/schema";
 import { extractUrlsFromText } from "@/lib/extract-urls";
 import { breadcrumbList, metaDescription, pageMetadata } from "@/lib/seo";
 import { getChannelVideos, getVideoById } from "@/lib/services/video-service";
+import { shoeVideoKind } from "@/lib/shoe-video";
 import { isUuid } from "@/lib/utils";
 import { createWeeklyCache } from "@/lib/utils/cache";
 
@@ -209,6 +210,7 @@ export default async function VideoPage({ params }: VideoPageProps) {
 
 	const { video: videoData, moreVideos, views, likes, comments, urls } = data;
 
+	const shoeKind = shoeVideoKind(videoData.title);
 	const videoPath = `/videos/${videoData.id}`;
 	const channelPath = `/videos/channels/${videoData.channelId}`;
 	const structuredData = [
@@ -297,6 +299,13 @@ export default async function VideoPage({ params }: VideoPageProps) {
 					</div>
 				</div>
 
+				{shoeKind && (
+					<SpotSportsCta
+						placement={shoeKind === "trail" ? "video_trail_gear" : "video_gear"}
+						className="mt-6 max-w-3xl"
+					/>
+				)}
+
 				{/* Tags */}
 				{videoData.tags && videoData.tags.length > 0 && (
 					<div className="mt-4 flex flex-wrap gap-2">
@@ -349,7 +358,12 @@ export default async function VideoPage({ params }: VideoPageProps) {
 					)}
 				</div>
 
-				<SpotSportsCta placement="video_detail" className="mt-8 max-w-3xl" />
+				{!shoeKind && (
+					<SpotSportsCta
+						placement="video_detail"
+						className="mt-8 max-w-3xl"
+					/>
+				)}
 			</div>
 
 			{/* More Videos Section */}

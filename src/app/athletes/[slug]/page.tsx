@@ -15,9 +15,6 @@ import {
 } from "@/lib/services/athlete-service";
 import { Suspense } from "react";
 import { MentionLoading } from "@/components/common/mention-loading";
-import { GearRow } from "@/components/gear/gear-row";
-import { getGearByAthleteId } from "@/lib/db/queries/gear";
-import { Skeleton } from "@/components/ui/skeleton";
 import { metaDescription, pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/config/site";
 import { JsonLd } from "@/components/common/json-ld";
@@ -130,44 +127,6 @@ export async function generateMetadata({
 	});
 }
 
-// Skeleton for the athlete gear section
-function AthleteGearSkeleton() {
-	return (
-		<section className="mt-8 p-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm">
-			<Skeleton className="h-7 w-40 mb-4" /> {/* Section title */}
-			<div className="flex space-x-4 overflow-hidden pb-4">
-				{[...Array(3)].map((_, i) => (
-					// biome-ignore lint/suspicious/noArrayIndexKey: Static array ok
-					<div key={`gear-skel-${i}`} className="w-48 shrink-0 md:w-56">
-						<Skeleton className="aspect-square w-full rounded-md" />
-						<div className="mt-2 space-y-1">
-							<Skeleton className="h-3 w-1/3" /> {/* Brand */}
-							<Skeleton className="h-4 w-full" /> {/* Name */}
-							<Skeleton className="h-4 w-1/4" /> {/* Price */}
-						</div>
-					</div>
-				))}
-			</div>
-		</section>
-	);
-}
-
-// Async component to fetch and display athlete's gear
-async function AthleteGearSection({ athleteId }: { athleteId: string }) {
-	const athleteGear = await getGearByAthleteId(athleteId);
-
-	if (!athleteGear || athleteGear.length === 0) {
-		return null; // Don't render the section if no gear is linked
-	}
-
-	return (
-		<div className="p-4 bg-white dark:bg-gray-800 rounded-lg shadow-sm">
-			{/* Removed extra margin-top from here, applied to wrapper */}
-			<GearRow title="Gear They Use" items={athleteGear} />
-		</div>
-	);
-}
-
 export default async function AthletePage({
 	params,
 }: {
@@ -186,16 +145,6 @@ export default async function AthletePage({
 
 	if (!athlete.worldAthleticsId) {
 		notFound();
-	}
-
-	// Use athlete.id (UUID) which comes from the profiles table via getAthleteData
-	const athleteUuid = athlete.id;
-	if (!athleteUuid) {
-		console.error(
-			"Athlete UUID (profile ID) is missing for slug:",
-			athlete.slug,
-		);
-		// Decide how to handle this - maybe don't render gear?
 	}
 
 	const country = countries.find((entry) => entry.code === athlete.countryCode);
@@ -262,18 +211,10 @@ export default async function AthletePage({
 								/>
 							</div>
 
-							{/* Right column - Sponsors, Gear, Events, Mentions */}
+							{/* Right column - Sponsors, Events, Mentions */}
 							<div className="mt-8 lg:mt-0 lg:col-span-8 space-y-8">
 								{/* Sponsors Section (Commented out) */}
 								{/* <SponsorsSection ... /> */}
-
-								{/* === NEW Athlete Gear Section === */}
-								{athleteUuid && ( // Only render if we have the athlete's UUID
-									<Suspense fallback={<AthleteGearSkeleton />}>
-										<AthleteGearSection athleteId={athleteUuid} />
-									</Suspense>
-								)}
-								{/* ============================== */}
 
 								{/* Events Section */}
 								<EventsSection

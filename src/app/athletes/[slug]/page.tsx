@@ -15,7 +15,6 @@ import {
 } from "@/lib/services/athlete-service";
 import { Suspense } from "react";
 import { MentionLoading } from "@/components/common/mention-loading";
-import { Skeleton } from "@/components/ui/skeleton";
 import { metaDescription, pageMetadata } from "@/lib/seo";
 import { absoluteUrl } from "@/config/site";
 import { JsonLd } from "@/components/common/json-ld";
@@ -146,16 +145,6 @@ export default async function AthletePage({
 
 	if (!athlete.worldAthleticsId) {
 		notFound();
-	}
-
-	// Use athlete.id (UUID) which comes from the profiles table via getAthleteData
-	const athleteUuid = athlete.id;
-	if (!athleteUuid) {
-		console.error(
-			"Athlete UUID (profile ID) is missing for slug:",
-			athlete.slug,
-		);
-		// Decide how to handle this - maybe don't render gear?
 	}
 
 	const country = countries.find((entry) => entry.code === athlete.countryCode);
